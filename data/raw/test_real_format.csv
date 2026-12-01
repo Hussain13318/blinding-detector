@@ -1,0 +1,6 @@
+time,log,event_id,Message
+2026-11-10T12:00:00Z,Sysmon,1,"Image: C:\Windows\System32\notepad.exe"
+2026-11-10T12:01:00Z,Sysmon,6,"Image: C:\Temp\RWTKrl.sys
+ImageLoaded: C:\Temp\RWTKrl.sys
+Hashes: SHA256=090d409f86430e078694e621ad0bd5e458d32aa727f0eb99bda3961577df8d49"
+2026-11-10T12:02:00Z,System,7036,"Normal service state change"
