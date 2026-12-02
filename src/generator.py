@@ -1,4 +1,5 @@
 import csv
+import argparse
 import json
 import random
 import re
@@ -216,7 +217,63 @@ def generate_normal_train(rng, known_hashes):
     return ROOT / "data" / "raw" / "normal_train.csv", rows
 
 
-def generate_test_scenarios(rng, known_hashes, real_bad_hash):
+def generate_maintenance_scenario(rng, known_hashes, out_dir):
+    start = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
+    end = start + timedelta(hours=3)
+    reboot = start + timedelta(minutes=90)
+    reboot_end = reboot + timedelta(minutes=4)
+    rows = []
+    add_normal_activity(
+        rows,
+        start,
+        end,
+        rng,
+        known_hashes,
+        silence_ranges=[(reboot, reboot_end)],
+    )
+    rows = [
+        row
+        for row in rows
+        if not (
+            format_time(reboot)
+            <= row["time"]
+            <= format_time(reboot_end)
+        )
+    ]
+
+    spooler_stop = start + timedelta(hours=1)
+    rows.extend(
+        [
+            make_row(
+                spooler_stop,
+                "System",
+                7036,
+                message="Print Spooler service entered the stopped state",
+            ),
+            make_row(
+                spooler_stop + timedelta(seconds=20),
+                "System",
+                7036,
+                message="Print Spooler service entered the running state",
+            ),
+            make_row(
+                reboot,
+                "System",
+                7036,
+                message="Sysmon service entered the stopped state",
+            ),
+            make_row(
+                reboot_end,
+                "Sysmon",
+                4,
+                message="Sysmon started",
+            ),
+        ]
+    )
+    return out_dir / "s5_maintenance.csv", rows
+
+
+def generate_test_scenarios(rng, known_hashes, real_bad_hash, out_dir):
     start = datetime(2026, 11, 10, 12, tzinfo=timezone.utc)
     end = start + timedelta(hours=3)
     attack = start + timedelta(hours=1)
@@ -309,7 +366,7 @@ def generate_test_scenarios(rng, known_hashes, real_bad_hash):
                 ]
             )
 
-        outputs.append((ROOT / "data" / "raw" / filename, rows))
+        outputs.append((out_dir / filename, rows))
         if silence is None and scenario == "S0":
             labels.append(
                 {
@@ -336,19 +393,50 @@ def generate_test_scenarios(rng, known_hashes, real_bad_hash):
                 }
             )
 
+    outputs.append(generate_maintenance_scenario(rng, known_hashes, out_dir))
+    labels.append(
+        {
+            "file": "s5_maintenance.csv",
+            "scenario": "S5",
+            "tamper_start": "",
+            "tamper_end": "",
+            "expect_alert": "False",
+        }
+    )
     return outputs, labels
 
 
-def main():
-    rng = random.Random(42)
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Generate synthetic forensic logs.")
+    parser.add_argument("--seed", type=int, default=42)
+    parser.add_argument(
+        "--out-dir",
+        type=Path,
+        default=None,
+        help="Write scenarios and labels here without generating normal_train.csv.",
+    )
+    args = parser.parse_args(argv)
+    rng = random.Random(args.seed)
     known_hashes, real_bad_hash = load_driver_hashes()
-    (normal_path, normal_rows) = generate_normal_train(rng, known_hashes)
-    outputs, labels = generate_test_scenarios(rng, known_hashes, real_bad_hash)
+    if args.out_dir is None:
+        output_dir = ROOT / "data" / "raw"
+        (normal_path, normal_rows) = generate_normal_train(rng, known_hashes)
+        counts = [(normal_path, write_rows(normal_path, normal_rows))]
+        labels_path = ROOT / "data" / "labeled" / "labels.csv"
+    else:
+        output_dir = args.out_dir
+        if not output_dir.is_absolute():
+            output_dir = ROOT / output_dir
+        output_dir.mkdir(parents=True, exist_ok=True)
+        counts = []
+        labels_path = output_dir / "labels.csv"
 
-    counts = [(normal_path, write_rows(normal_path, normal_rows))]
+    outputs, labels = generate_test_scenarios(
+        rng, known_hashes, real_bad_hash, output_dir
+    )
     counts.extend((path, write_rows(path, rows)) for path, rows in outputs)
 
-    labels_path = ROOT / "data" / "labeled" / "labels.csv"
+    labels_path.parent.mkdir(parents=True, exist_ok=True)
     with labels_path.open("w", newline="", encoding="utf-8") as file:
         writer = csv.DictWriter(
             file,
@@ -359,8 +447,8 @@ def main():
 
     print("Generated files:")
     for path, row_count in counts:
-        print(f"  {path.relative_to(ROOT)}: {row_count} rows")
-    print(f"  {labels_path.relative_to(ROOT)}: {len(labels)} rows")
+        print(f"  {path}: {row_count} rows")
+    print(f"  {labels_path}: {len(labels)} rows")
 
 
 if __name__ == "__main__":

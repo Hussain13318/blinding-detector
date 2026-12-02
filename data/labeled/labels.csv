@@ -4,3 +4,4 @@ s1_sysmon_stopped.csv,S1,2026-11-10T13:00:00Z,2026-11-10T13:30:00Z,True
 s2_defender_off.csv,S2,2026-11-10T13:00:00Z,2026-11-10T13:10:00Z,True
 s3_logs_cleared.csv,S3,2026-11-10T13:00:00Z,2026-11-10T13:10:00Z,True
 s4_driver_chain.csv,S4,2026-11-10T13:00:00Z,2026-11-10T13:21:00Z,True
+s5_maintenance.csv,S5,,,False
