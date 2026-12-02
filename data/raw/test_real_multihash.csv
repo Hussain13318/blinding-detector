@@ -1,0 +1,17 @@
+time,log,event_id,Message
+2026-12-02T19:30:34.273Z,Sysmon,6,"Driver loaded:
+RuleName: -
+UtcTime: 2026-12-02 19:30:34.273
+ImageLoaded: C:\Windows\System32\drivers\ndiswan.sys
+Hashes: MD5=188F336401BB61A413CED67119D25423,SHA256=F40F6E6002FB4DB14C54BB697BEBABEFF9BB0AAD1AF943C10FD23C2499579C2C,IMPHASH=3B8D2AAB2018512FBC311AB616E0B9AF
+Signed: true
+Signature: Microsoft Windows
+SignatureStatus: Valid"
+2026-12-02T19:31:00.000Z,Sysmon,6,"Driver loaded:
+RuleName: -
+UtcTime: 2026-12-02 19:31:00.000
+ImageLoaded: C:\ProgramData\OEM\Firmware\drv.sys
+Hashes: MD5=0123456789ABCDEF0123456789ABCDEF,SHA256=090d409f86430e078694e621ad0bd5e458d32aa727f0eb99bda3961577df8d49,IMPHASH=89ABCDEF0123456789ABCDEF01234567
+Signed: true
+Signature: Microsoft Windows
+SignatureStatus: Valid"
