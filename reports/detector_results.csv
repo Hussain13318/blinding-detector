@@ -1,0 +1,37 @@
+file,window_minutes,contamination,flagged_inside_tamper,flagged_outside_tamper,first_flag_time,delay_minutes,baseline_b_alerted,baseline_b_delay_minutes,training_flagged_windows
+s0_normal.csv,1,0.01,0,4,2026-11-10 12:30:00+00:00,,False,,
+s1_sysmon_stopped.csv,1,0.01,2,1,2026-11-10 13:00:00+00:00,0.0,True,9.0,
+s2_defender_off.csv,1,0.01,0,1,2026-11-10 14:30:00+00:00,90.0,False,,
+s3_logs_cleared.csv,1,0.01,1,2,2026-11-10 12:30:00+00:00,-30.0,True,9.0,
+s4_driver_chain.csv,1,0.01,1,2,2026-11-10 13:00:00+00:00,0.0,True,10.0,
+s0_normal.csv,1,0.02,0,5,2026-11-10 12:30:00+00:00,,False,,
+s1_sysmon_stopped.csv,1,0.02,10,1,2026-11-10 13:00:00+00:00,0.0,True,9.0,
+s2_defender_off.csv,1,0.02,0,3,2026-11-10 12:30:00+00:00,-30.0,False,,
+s3_logs_cleared.csv,1,0.02,5,2,2026-11-10 12:30:00+00:00,-30.0,True,9.0,
+s4_driver_chain.csv,1,0.02,6,3,2026-11-10 12:30:00+00:00,-30.0,True,10.0,
+s0_normal.csv,1,0.05,0,5,2026-11-10 12:30:00+00:00,,False,,
+s1_sysmon_stopped.csv,1,0.05,31,3,2026-11-10 12:30:00+00:00,-30.0,True,9.0,
+s2_defender_off.csv,1,0.05,1,4,2026-11-10 12:30:00+00:00,-30.0,False,,
+s3_logs_cleared.csv,1,0.05,10,5,2026-11-10 12:30:00+00:00,-30.0,True,9.0,
+s4_driver_chain.csv,1,0.05,20,4,2026-11-10 12:30:00+00:00,-30.0,True,10.0,
+normal_train.csv,1,0.01,0,44,2026-11-02 01:30:00+00:00,,False,,44.0
+normal_train.csv,1,0.02,0,87,2026-11-02 01:30:00+00:00,,False,,87.0
+normal_train.csv,1,0.05,0,216,2026-11-02 00:30:00+00:00,,False,,216.0
+s0_normal.csv,5,0.01,0,0,,,False,,
+s1_sysmon_stopped.csv,5,0.01,6,0,2026-11-10 13:00:00+00:00,0.0,True,5.0,
+s2_defender_off.csv,5,0.01,0,0,,,False,,
+s3_logs_cleared.csv,5,0.01,2,0,2026-11-10 13:00:00+00:00,0.0,True,5.0,
+s4_driver_chain.csv,5,0.01,4,0,2026-11-10 13:00:00+00:00,0.0,True,10.0,
+s0_normal.csv,5,0.02,0,1,2026-11-10 13:00:00+00:00,,False,,
+s1_sysmon_stopped.csv,5,0.02,6,1,2026-11-10 13:00:00+00:00,0.0,True,5.0,
+s2_defender_off.csv,5,0.02,0,0,,,False,,
+s3_logs_cleared.csv,5,0.02,2,0,2026-11-10 13:00:00+00:00,0.0,True,5.0,
+s4_driver_chain.csv,5,0.02,4,0,2026-11-10 13:00:00+00:00,0.0,True,10.0,
+s0_normal.csv,5,0.05,0,3,2026-11-10 13:00:00+00:00,,False,,
+s1_sysmon_stopped.csv,5,0.05,7,1,2026-11-10 13:00:00+00:00,0.0,True,5.0,
+s2_defender_off.csv,5,0.05,0,1,2026-11-10 14:30:00+00:00,90.0,False,,
+s3_logs_cleared.csv,5,0.05,2,1,2026-11-10 13:00:00+00:00,0.0,True,5.0,
+s4_driver_chain.csv,5,0.05,4,1,2026-11-10 13:00:00+00:00,0.0,True,10.0,
+normal_train.csv,5,0.01,0,9,2026-11-02 23:30:00+00:00,,False,,9.0
+normal_train.csv,5,0.02,0,18,2026-11-02 01:00:00+00:00,,False,,18.0
+normal_train.csv,5,0.05,0,44,2026-11-02 01:00:00+00:00,,False,,44.0
