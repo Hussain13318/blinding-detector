@@ -4,3 +4,4 @@ scikit-learn
 matplotlib
 jinja2
 requests
+rich
