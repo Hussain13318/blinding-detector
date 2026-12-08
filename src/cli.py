@@ -28,30 +28,49 @@ from features import build_features
 from parser import load_logs
 
 try:
-    from rich import box
     from rich.console import Console
-    from rich.panel import Panel
-    from rich.progress import Progress, SpinnerColumn, TextColumn
     from rich.table import Table
-    from rich.text import Text
+    from rich.panel import Panel
 
     RICH_AVAILABLE = True
+except ImportError:
+    RICH_AVAILABLE = False
+
+if RICH_AVAILABLE:
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     CONSOLE = Console(
         force_terminal=True,
         color_system="standard",
         legacy_windows=False,
-        safe_box=True,
+        safe_box=False,
     )
-except ImportError:
-    RICH_AVAILABLE = False
+    try:
+        from rich.progress import Progress, SpinnerColumn, TextColumn
+    except ImportError:
+        Progress = None
+        SpinnerColumn = None
+        TextColumn = None
+else:
     CONSOLE = None
-
+    Progress = None
+    SpinnerColumn = None
+    TextColumn = None
 
 def _print(message="", style=None):
     if RICH_AVAILABLE:
         CONSOLE.print(message, style=style)
     else:
         print(message)
+
+
+def _print_ascii_box(lines):
+    width = max((len(line) for line in lines), default=0)
+    border = f"+-{'-' * width}-+"
+    print(border)
+    for line in lines:
+        print(f"| {line.ljust(width)} |")
+    print(border)
 
 
 def _print_banner():
@@ -62,19 +81,14 @@ def _print_banner():
     )
     if RICH_AVAILABLE:
         CONSOLE.print(
-            Panel(
+            Panel.fit(
                 f"[bold cyan]{title}[/bold cyan]\n{subtitle}",
                 border_style="cyan",
-                box=box.ASCII,
                 padding=(1, 2),
             )
         )
-        CONSOLE.print("-" * 76, style="cyan")
     else:
-        print("+" + "-" * 76 + "+")
-        print(f"| {title}")
-        print(f"| {subtitle}")
-        print("+" + "-" * 76 + "+")
+        _print_ascii_box([title, subtitle])
 
 
 def _print_menu():
@@ -89,7 +103,6 @@ def _print_menu():
     if RICH_AVAILABLE:
         table = Table(
             title="Main menu",
-            box=box.ASCII,
             header_style="bold cyan",
             border_style="cyan",
         )
@@ -99,11 +112,9 @@ def _print_menu():
             table.add_row(number, action)
         CONSOLE.print(table)
     else:
-        print("Main menu")
-        print("+------+------------------------------------------+")
-        for number, action in choices:
-            print(f"| {number:<4} | {action:<40} |")
-        print("+------+------------------------------------------+")
+        _print_ascii_box(
+            ["Main menu", *[f"{number}. {action}" for number, action in choices]]
+        )
 
 
 def _pause():
@@ -117,7 +128,9 @@ def _pause():
 
 def _show_error(message):
     if RICH_AVAILABLE:
-        CONSOLE.print(Panel(str(message), title="Error", border_style="red"))
+        CONSOLE.print(
+            Panel.fit(str(message), title="Error", border_style="red")
+        )
     else:
         print(f"[ERROR] {message}")
 
@@ -133,7 +146,7 @@ def _show_success(message):
 
 
 def _with_progress(message, operation):
-    if not RICH_AVAILABLE or not sys.stdout.isatty():
+    if not RICH_AVAILABLE or Progress is None or not sys.stdout.isatty():
         if RICH_AVAILABLE:
             _print(f"[cyan]{message}...[/cyan]")
         else:
@@ -197,25 +210,21 @@ def _show_analysis(chains, report_path):
         panel_style = _risk_style(level_text)
 
     if RICH_AVAILABLE:
-        content = Text()
-        content.append("Risk level: ", style="bold")
-        content.append(level_text, style=f"bold {panel_style}")
-        content.append("\nTechnique: ", style="bold")
-        content.append("T1562.001 - Impair Defenses: Disable or Modify Tools")
-        content.append("\nSummary: ")
-        content.append(summary)
+        content = (
+            f"[bold]Risk level:[/] [{panel_style}]{level_text}[/]\n"
+            "[bold]Technique:[/] T1562.001 - Impair Defenses: Disable or Modify Tools\n"
+            f"Summary: {summary}"
+        )
         CONSOLE.print(
-            Panel(
+            Panel.fit(
                 content,
                 title="Analysis result",
                 border_style=panel_style,
-                box=box.ASCII,
                 padding=(1, 2),
             )
         )
         table = Table(
             title="Correlator chains",
-            box=box.ASCII,
             header_style="bold cyan",
         )
         table.add_column("Start (UTC)")
@@ -238,20 +247,23 @@ def _show_analysis(chains, report_path):
         report_label = report_path.relative_to(ROOT)
         CONSOLE.print(f"[cyan]HTML report: {report_label}[/cyan]")
     else:
-        print("+-------------------- Analysis result --------------------+")
-        print(f"Risk level: {level_text}")
-        print("Technique: T1562.001 - Impair Defenses: Disable or Modify Tools")
-        print(f"Summary: {summary}")
-        print("+-------------------- Correlator chains ------------------+")
+        lines = [
+            "Analysis result",
+            f"Risk level: {level_text}",
+            "Technique: T1562.001 - Impair Defenses: Disable or Modify Tools",
+            f"Summary: {summary}",
+            "Correlator chains",
+        ]
         for chain in chains:
             evidence = ", ".join(
                 dict.fromkeys(item["type"] for item in chain["evidence"])
             )
-            print(
+            lines.append(
                 f"{chain['start']} | {chain['end']} | {chain['level']} | "
                 f"{chain['score']} | {evidence}"
             )
-        print(f"HTML report: {report_path.relative_to(ROOT)}")
+        lines.append(f"HTML report: {report_path.relative_to(ROOT)}")
+        _print_ascii_box(lines)
 
 
 def _choose_log_file():
@@ -310,7 +322,6 @@ def _show_scenario_table(rows):
     if RICH_AVAILABLE:
         table = Table(
             title="Scenario results",
-            box=box.ASCII,
             header_style="bold cyan",
             border_style="cyan",
         )
@@ -320,7 +331,7 @@ def _show_scenario_table(rows):
         table.add_column("Alert")
         for filename, count, level, has_alert in rows:
             style = _risk_style(level)
-            alert_text = "[green]+ yes[/green]" if has_alert else "[red]x no[/red]"
+            alert_text = "[green]✓ yes[/green]" if has_alert else "[red]✗ no[/red]"
             table.add_row(
                 filename,
                 str(count),
@@ -329,13 +340,11 @@ def _show_scenario_table(rows):
             )
         CONSOLE.print(table)
     else:
-        print("+----------------------+--------+-------------+-------+")
-        print("| File                 | Chains | Highest     | Alert |")
-        print("+----------------------+--------+-------------+-------+")
+        lines = ["File | Chains | Highest | Alert"]
         for filename, count, level, has_alert in rows:
             marker = "YES" if has_alert else "NO"
-            print(f"| {filename:<20} | {count:>6} | {level:<11} | {marker:<5} |")
-        print("+----------------------+--------+-------------+-------+")
+            lines.append(f"{filename} | {count} | {level} | {marker}")
+        _print_ascii_box(lines)
 
 
 def _run_all_scenarios():
@@ -444,18 +453,15 @@ def _about():
     )
     if RICH_AVAILABLE:
         CONSOLE.print(
-            Panel(
+            Panel.fit(
                 message,
                 title="About this tool",
                 border_style="cyan",
-                box=box.ASCII,
                 padding=(1, 2),
             )
         )
     else:
-        print("+-------------------- About this tool --------------------+")
-        print(message)
-        print("+----------------------------------------------------------+")
+        _print_ascii_box(["About this tool", message])
 
 
 def main():
